@@ -1,0 +1,11 @@
+{
+  "id": "spotify",
+  "name": "Spotify",
+  "api": 1,
+  "state": "State.qml",
+  "items": [
+    { "kind": "island", "island": "right", "name": "Spotify", "source": "Widget.qml", "panel": "Spotify" },
+    { "kind": "panel", "island": "right", "name": "Spotify", "source": "Panel.qml", "keys": true, "held": true },
+    { "kind": "tile", "name": "Spotify Connect", "source": "Tile.qml" }
+  ]
+}

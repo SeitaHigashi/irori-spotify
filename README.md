@@ -1,0 +1,49 @@
+# irori-spotify
+
+A plugin for [irori](https://github.com/SeitaHigashi/irori) that controls Spotify through the
+[Spotify Web API](https://developer.spotify.com/documentation/web-api).
+
+- **Right island:** the Spotify mark. A click opens the panel.
+- **Panel:** the current track with play/pause, previous/next, seek, shuffle, repeat and ♥ (save to
+  Liked Songs), then tabs for **Queue**, **Playlists**, **Search** and **Devices** (Spotify Connect:
+  move playback to another device).
+- **Control Center tile:** *Spotify Connect*, showing the current device. A click opens the panel on Devices.
+
+Playback control needs **Spotify Premium**.
+
+## Install
+
+```sh
+git clone https://github.com/SeitaHigashi/irori-spotify ~/.config/irori/plugins/spotify
+```
+
+The folder must be named `spotify` (the plugin id). Then in irori: **Settings › Plugins › Rescan**,
+and switch **Spotify** on.
+
+Optional: `python3` (catches the login redirect on its own; without it you paste the address) and
+`secret-tool` from libsecret (keeps the login in the keyring; without it, in a 0600 file).
+
+## Set up your Spotify app
+
+Each person uses their own Spotify app: a Development Mode app allows at most 5 users.
+
+1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and create an app.
+2. Add the redirect URI `http://127.0.0.1:8973/callback` (Spotify no longer accepts `localhost`).
+3. Tick **Web API**, save, and copy the app's **Client ID**.
+4. In irori, open the Spotify panel (click the mark), paste the Client ID and press **Log in**.
+   Agree in the browser; the panel logs in when the browser comes back.
+
+The login uses OAuth 2.0 with PKCE, so there is no client secret. Only the refresh token is stored:
+in the keyring (`secret-tool`, service `irori-spotify`) or `~/.local/state/irori/spotify-token`.
+Log out from the panel's gear to remove it.
+
+## Power use
+
+The island and the tile follow the local Spotify player over MPRIS, so they make no API calls.
+The API is called when the panel opens, when you switch tabs and when you press something. Only while
+the panel is open and Spotify plays on another device (no local player to follow), the player is read
+every 5 seconds. Nothing runs while the panel is closed.
+
+## License
+
+MIT
