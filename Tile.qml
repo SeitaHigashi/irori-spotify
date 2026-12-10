@@ -14,7 +14,7 @@ Item {
   function toggle() {
     if (!st) return;
     st.tab = "Devices";
-    api.openPanel("Spotify");
+    api.openPanel("Player");
   }
   Component.onCompleted: if (st?.loggedIn) st.refreshPlayer()
 }

@@ -387,6 +387,7 @@ esac`
   // Playlists from the last time, shown until the panel's read comes back.
   property FileView cache: FileView {
     path: s.cacheDir + "/playlists.json"
+    printErrors: false
     atomicWrites: true
     onLoaded: { try { if (!s.playlists.length) s.playlists = JSON.parse(text()); } catch (e) {} }
   }
