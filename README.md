@@ -21,7 +21,8 @@ The folder must be named `spotify` (the plugin id). Then in irori: **Settings â€
 and switch **Spotify** on.
 
 Optional: `python3` (catches the login redirect on its own; without it you paste the address) and
-`secret-tool` from libsecret (keeps the login in the keyring; without it, in a 0600 file).
+`secret-tool` from libsecret (keeps the login in the keyring; without it, in a 0600 file), and
+Qt's image formats plugin (`qt6.qtimageformats` on NixOS) for WebP playlist covers.
 
 ## Set up your Spotify app
 
