@@ -27,7 +27,12 @@ The flake exports the plugin as `packages.<system>.default`, for irori's home-ma
 ```nix
 {
   inputs.irori.url = "github:SeitaHigashi/irori";
-  inputs.irori-spotify = { url = "github:SeitaHigashi/irori-spotify"; inputs.irori.follows = "irori"; };
+  # This is a SHA-256 git repository, which Nix's github: and git+ fetchers can't lock yet:
+  # pin a commit tarball (replace <commit> with a commit of main).
+  inputs.irori-spotify = {
+    url = "https://github.com/SeitaHigashi/irori-spotify/archive/<commit>.tar.gz";
+    inputs.irori.follows = "irori";
+  };
   # in your home-manager configuration:
   imports = [ inputs.irori.homeManagerModules.default ];
   programs.irori.plugins = [ inputs.irori-spotify.packages.${pkgs.system}.default ];
