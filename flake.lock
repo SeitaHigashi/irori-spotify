@@ -1,0 +1,49 @@
+{
+  "nodes": {
+    "irori": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796909572,
+        "narHash": "sha256-HWVxuOjyqXBtwS5Pecol6nCskRsevA1JhLXWCMVqxA8=",
+        "owner": "SeitaHigashi",
+        "repo": "irori",
+        "rev": "6b465245cebd6204cd7f39e52a0613e9aaa6bd49",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SeitaHigashi",
+        "repo": "irori",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1792898606,
+        "narHash": "sha256-Mg3rRjsbMqhSMxop5PYMXos8SwAjejrxSgVThTvP9eg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1f607aa79b6356ed45d3cd3c8079c196e79efa2c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "1f607aa79b6356ed45d3cd3c8079c196e79efa2c",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "irori": "irori",
+        "nixpkgs": [
+          "irori",
+          "nixpkgs"
+        ]
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
