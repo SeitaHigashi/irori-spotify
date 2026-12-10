@@ -20,6 +20,27 @@ git clone https://github.com/SeitaHigashi/irori-spotify ~/.config/irori/plugins/
 The folder must be named `spotify` (the plugin id). Then in irori: **Settings › Plugins › Rescan**,
 and switch **Spotify** on.
 
+### With Nix
+
+The flake exports the plugin as `packages.<system>.default`, for irori's home-manager module:
+
+```nix
+{
+  inputs.irori.url = "github:SeitaHigashi/irori";
+  # This is a SHA-256 git repository, which Nix's github: and git+ fetchers can't lock yet:
+  # pin a commit tarball (replace <commit> with a commit of main).
+  inputs.irori-spotify = {
+    url = "https://github.com/SeitaHigashi/irori-spotify/archive/<commit>.tar.gz";
+    inputs.irori.follows = "irori";
+  };
+  # in your home-manager configuration:
+  imports = [ inputs.irori.homeManagerModules.default ];
+  programs.irori.plugins = [ inputs.irori-spotify.packages.${pkgs.system}.default ];
+}
+```
+
+It still starts off: switch it on in Settings › Plugins. The Client ID is entered in the panel, not in Nix.
+
 Optional: `python3` (catches the login redirect on its own; without it you paste the address) and
 `secret-tool` from libsecret (keeps the login in the keyring; without it, in a 0600 file), and
 Qt's image formats plugin (`qt6.qtimageformats` on NixOS) for WebP playlist covers.
