@@ -10,6 +10,10 @@ Column {
   required property var api
   readonly property var st: api.state
   readonly property var t: api.theme
+  // Colour mode: irori's theme tokens where this irori has them (fixed light values on older ones).
+  function ink(a) { return t?.ink ? t.ink(a) : Qt.rgba(0, 0, 0, a); }
+  readonly property color card: t?.card ?? "white"
+  readonly property color onAccent: t?.onAccent ?? "white"
   readonly property bool setup: !st || !st.loggedIn || st.settingsOpen
   width: 352
   spacing: 12
@@ -59,7 +63,7 @@ Column {
     signal edited()
     signal finished()
     width: parent.width; height: 30; radius: 8
-    color: "white"
+    color: root.card
     border.color: input.activeFocus ? root.t.accent : root.t.outline
     TextInput {
       id: input
@@ -91,7 +95,7 @@ Column {
     width: lbl.implicitWidth + 28; height: 30; radius: 8
     color: primary ? root.t.accent : root.t.subtle
     Text { id: lbl; anchors.centerIn: parent; text: b.label; font.family: root.t.font; font.pixelSize: 12
-      font.weight: b.primary ? Font.DemiBold : Font.Normal; color: b.primary ? "white" : root.t.fg }
+      font.weight: b.primary ? Font.DemiBold : Font.Normal; color: b.primary ? root.onAccent : root.t.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
   }
   component Small: Text {
@@ -242,7 +246,7 @@ Column {
         Rectangle {
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width; height: 4; radius: 2
-          color: Qt.rgba(0, 0, 0, 0.1)
+          color: root.ink(0.1)
           Rectangle {
             width: root.st && root.st.length > 0 ? parent.width * Math.min(1, root.st.position / root.st.length) : 0
             height: parent.height; radius: 2
@@ -268,7 +272,7 @@ Column {
       Rectangle {
         width: 44; height: 44; radius: 22
         color: root.t.accent
-        Icon { anchors.centerIn: parent; code: root.st?.playing ? 0xF03E4 : 0xF040A; color: "white"; font.pixelSize: 20 }
+        Icon { anchors.centerIn: parent; code: root.st?.playing ? 0xF03E4 : 0xF040A; color: root.onAccent; font.pixelSize: 20 }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.st.togglePlay() }
       }
       IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AD; iconSize: 18; onClicked: root.st.next() }
@@ -290,7 +294,7 @@ Column {
             required property string modelData
             readonly property bool on: root.st?.tab === modelData
             width: parent.width / 4; height: parent.height; radius: 7
-            color: on ? "white" : "transparent"
+            color: on ? root.card : "transparent"
             Text { anchors.centerIn: parent; text: tabBtn.modelData; font.family: root.t.font; font.pixelSize: 11
               font.weight: Font.Medium; color: tabBtn.on ? root.t.fg : root.t.fgDim }
             MouseArea {
@@ -322,14 +326,14 @@ Column {
         id: row
         required property var modelData
         width: list.width; height: 46; radius: 8
-        color: modelData.current ? root.t.subtle : rowHover.containsMouse && modelData.act ? Qt.rgba(0, 0, 0, 0.04) : "transparent"
+        color: modelData.current ? root.t.subtle : rowHover.containsMouse && modelData.act ? root.ink(0.04) : "transparent"
         Row {
           anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
           spacing: 10
           Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 30; height: 30; radius: row.modelData.icon ? 15 : 6
-            color: Qt.rgba(0, 0, 0, 0.08)
+            color: root.ink(0.08)
             clip: true
             Image { anchors.fill: parent; visible: !!row.modelData.image; source: row.modelData.image ?? ""
               fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 60; sourceSize.height: 60 }
@@ -369,7 +373,7 @@ Column {
   // ---- Status ----
   Small {
     visible: text !== ""
-    color: "#B3261E"
+    color: root.t?.danger ?? "#B3261E"
     text: !root.st ? "" : root.st.premiumMissing ? "Spotify Premium is required to control playback."
       : root.st.offline ? "Can't reach Spotify. Check the network."
       : root.st.error

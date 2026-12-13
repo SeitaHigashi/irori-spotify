@@ -1,8 +1,8 @@
 import QtQuick
 
 // Right island: the Spotify mark alone; a click opens the panel (plugin.json "panel").
-// Spotify's brand rules: the icon is at least 21px, monochrome (black here, white on the open
-// accent fill), never recoloured or altered, with clear space of half its height around it.
+// Spotify's brand rules: the icon is at least 21px, monochrome: white on a dark ground (a dark island, or
+// the open accent fill in light mode; the dark-mode accent is a light tone), black otherwise, never recoloured or altered, with clear space of half its height around it.
 Item {
   id: root
   required property var api
@@ -22,6 +22,6 @@ Item {
     text: String.fromCodePoint(0xF04C7)   // nf-md-spotify
     font.family: root.api.theme.mono
     font.pixelSize: 21
-    color: root.api.panelOpen ? "white" : "black"
+    color: root.api.panelOpen !== !!root.api.theme.dark ? "white" : "black"
   }
 }
