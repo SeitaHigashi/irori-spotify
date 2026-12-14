@@ -37,14 +37,14 @@ Column {
     property int code
     text: String.fromCodePoint(code)
     font.family: root.t.mono
-    font.pixelSize: 16
+    font.pixelSize: root.t.iconLg
     color: root.t.fg
   }
   component IconButton: Rectangle {
     id: ib
     property int code
     property int size: 32
-    property int iconSize: 16
+    property int iconSize: root.t.iconLg
     property color ink: root.t.fg
     property bool active: true
     signal clicked()
@@ -71,7 +71,7 @@ Column {
       verticalAlignment: TextInput.AlignVCenter
       clip: true
       font.family: f.mono ? root.t.mono : root.t.font
-      font.pixelSize: 12
+      font.pixelSize: root.t.textMd
       color: root.t.fg
       selectByMouse: true
       onAccepted: f.accepted()
@@ -94,7 +94,7 @@ Column {
     signal clicked()
     width: lbl.implicitWidth + 28; height: 30; radius: 8
     color: primary ? root.t.accent : root.t.subtle
-    Text { id: lbl; anchors.centerIn: parent; text: b.label; font.family: root.t.font; font.pixelSize: 12
+    Text { id: lbl; anchors.centerIn: parent; text: b.label; font.family: root.t.font; font.pixelSize: root.t.textMd
       font.weight: b.primary ? Font.DemiBold : Font.Normal; color: b.primary ? root.onAccent : root.t.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
   }
@@ -102,7 +102,7 @@ Column {
     width: parent.width
     wrapMode: Text.Wrap
     font.family: root.t.font
-    font.pixelSize: 11
+    font.pixelSize: root.t.textSm
     color: root.t.fgDim
   }
 
@@ -113,12 +113,12 @@ Column {
     Text {
       anchors.verticalCenter: parent.verticalCenter
       text: root.setup ? "Spotify · Settings" : "Spotify"
-      font.family: root.t.font; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.t.fg
+      font.family: root.t.font; font.pixelSize: root.t.textLg; font.weight: Font.DemiBold; color: root.t.fg
     }
     IconButton {
       visible: root.st?.loggedIn ?? false
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-      size: 24; iconSize: 14
+      size: 24; iconSize: root.t.iconMd
       code: root.st?.settingsOpen ? 0xF0156 : 0xF0493   // close / cog
       onClicked: root.st.settingsOpen = !root.st.settingsOpen
     }
@@ -129,7 +129,7 @@ Column {
     visible: root.setup
     width: parent.width
     spacing: 8
-    Text { text: "Client ID"; font.family: root.t.font; font.pixelSize: 12; font.weight: Font.Medium; color: root.t.fg }
+    Text { text: "Client ID"; font.family: root.t.font; font.pixelSize: root.t.textMd; font.weight: Font.Medium; color: root.t.fg }
     Field {
       id: cid
       mono: true
@@ -151,7 +151,7 @@ Column {
         text: !root.st ? "" : root.st.loginStage === "waiting" ? "Waiting for the browser…"
           : root.st.loginStage === "exchanging" ? "Logging in…"
           : root.st.loggedIn ? "Logged in" + (root.st.userName ? " as " + root.st.userName : "") : "Not logged in"
-        font.family: root.t.font; font.pixelSize: 12; color: root.t.fg
+        font.family: root.t.font; font.pixelSize: root.t.textMd; color: root.t.fg
       }
       Button {
         id: loginBtn
@@ -217,12 +217,12 @@ Column {
         Text {
           width: parent.width; elide: Text.ElideRight
           text: root.st?.title || "Nothing playing"
-          font.family: root.t.font; font.pixelSize: 13; font.weight: Font.DemiBold; color: root.t.fg
+          font.family: root.t.font; font.pixelSize: root.t.textLg; font.weight: Font.DemiBold; color: root.t.fg
         }
         Text {
           width: parent.width; elide: Text.ElideRight
           text: [root.st?.artist ?? "", root.st?.deviceName ? "on " + root.st.deviceName : ""].filter(x => x).join(" · ")
-          font.family: root.t.font; font.pixelSize: 11; color: root.t.fgDim
+          font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.fgDim
         }
       }
       IconButton {
@@ -239,7 +239,7 @@ Column {
       width: parent.width
       spacing: 8
       Text { id: pos; anchors.verticalCenter: parent.verticalCenter; text: root.time(root.st?.position ?? 0)
-        font.family: root.t.mono; font.pixelSize: 10; color: root.t.fgDim }
+        font.family: root.t.mono; font.pixelSize: root.t.textXs; color: root.t.fgDim }
       Item {
         width: parent.width - pos.width - len.width - 2 * parent.spacing
         height: 12
@@ -260,23 +260,23 @@ Column {
         }
       }
       Text { id: len; anchors.verticalCenter: parent.verticalCenter; text: root.time(root.st?.length ?? 0)
-        font.family: root.t.mono; font.pixelSize: 10; color: root.t.fgDim }
+        font.family: root.t.mono; font.pixelSize: root.t.textXs; color: root.t.fgDim }
     }
 
     Row {
       anchors.horizontalCenter: parent.horizontalCenter
       spacing: 10
-      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF049D; iconSize: 15   // shuffle
+      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF049D; iconSize: root.t.iconMd   // shuffle
         ink: root.st?.shuffle ? root.t.accent : root.t.fgDim; onClicked: root.st.toggleShuffle() }
-      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AE; iconSize: 18; onClicked: root.st.previous() }
+      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AE; iconSize: root.t.iconXl; onClicked: root.st.previous() }
       Rectangle {
         width: 44; height: 44; radius: 22
         color: root.t.accent
-        Icon { anchors.centerIn: parent; code: root.st?.playing ? 0xF03E4 : 0xF040A; color: root.onAccent; font.pixelSize: 20 }
+        Icon { anchors.centerIn: parent; code: root.st?.playing ? 0xF03E4 : 0xF040A; color: root.onAccent; font.pixelSize: root.t.iconXl }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.st.togglePlay() }
       }
-      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AD; iconSize: 18; onClicked: root.st.next() }
-      IconButton { anchors.verticalCenter: parent.verticalCenter; iconSize: 15
+      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AD; iconSize: root.t.iconXl; onClicked: root.st.next() }
+      IconButton { anchors.verticalCenter: parent.verticalCenter; iconSize: root.t.iconMd
         code: root.st?.repeat === "track" ? 0xF0458 : 0xF0456   // repeat-once / repeat
         ink: root.st?.repeat !== "off" ? root.t.accent : root.t.fgDim; onClicked: root.st.cycleRepeat() }
     }
@@ -295,7 +295,7 @@ Column {
             readonly property bool on: root.st?.tab === modelData
             width: parent.width / 4; height: parent.height; radius: 7
             color: on ? root.card : "transparent"
-            Text { anchors.centerIn: parent; text: tabBtn.modelData; font.family: root.t.font; font.pixelSize: 11
+            Text { anchors.centerIn: parent; text: tabBtn.modelData; font.family: root.t.font; font.pixelSize: root.t.textSm
               font.weight: Font.Medium; color: tabBtn.on ? root.t.fg : root.t.fgDim }
             MouseArea {
               anchors.fill: parent; cursorShape: Qt.PointingHandCursor
@@ -337,19 +337,19 @@ Column {
             clip: true
             Image { anchors.fill: parent; visible: !!row.modelData.image; source: row.modelData.image ?? ""
               fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 60; sourceSize.height: 60 }
-            Icon { anchors.centerIn: parent; visible: !!row.modelData.icon; code: row.modelData.icon ?? 0; font.pixelSize: 15 }
+            Icon { anchors.centerIn: parent; visible: !!row.modelData.icon; code: row.modelData.icon ?? 0; font.pixelSize: root.t.iconLg }
           }
           Column {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - 40 - tag.width - parent.spacing
             spacing: 1
             Text { width: parent.width; elide: Text.ElideRight; text: row.modelData.name ?? ""
-              font.family: root.t.font; font.pixelSize: 12; font.weight: Font.Medium; color: root.t.fg }
+              font.family: root.t.font; font.pixelSize: root.t.textMd; font.weight: Font.Medium; color: root.t.fg }
             Text { width: parent.width; elide: Text.ElideRight; text: row.modelData.sub ?? ""; visible: text !== ""
-              font.family: root.t.font; font.pixelSize: 11; color: root.t.fgDim }
+              font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.fgDim }
           }
           Text { id: tag; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.current ? "Playing" : ""
-            font.family: root.t.font; font.pixelSize: 11; color: root.t.accent }
+            font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.accent }
         }
         MouseArea {
           id: rowHover

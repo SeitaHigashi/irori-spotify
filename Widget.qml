@@ -21,7 +21,7 @@ Item {
     anchors.centerIn: parent
     text: String.fromCodePoint(0xF04C7)   // nf-md-spotify
     font.family: root.api.theme.mono
-    font.pixelSize: 21
+    font.pixelSize: root.api.theme.iconXl
     color: root.api.panelOpen !== !!root.api.theme.dark ? "white" : "black"
   }
 }
