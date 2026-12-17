@@ -4,8 +4,210 @@
   "api": 1,
   "state": "State.qml",
   "items": [
-    { "kind": "island", "island": "right", "name": "Spotify", "source": "Widget.qml", "panel": "Player" },
-    { "kind": "panel", "island": "right", "name": "Player", "source": "Panel.qml", "keys": true, "held": true },
-    { "kind": "tile", "name": "Spotify Connect", "source": "Tile.qml" }
+    {
+      "kind": "island",
+      "island": "right",
+      "name": "Spotify",
+      "source": "Widget.qml",
+      "panel": "Player"
+    },
+    {
+      "kind": "panel",
+      "island": "right",
+      "name": "Player",
+      "source": "Panel.qml",
+      "keys": true,
+      "held": true
+    },
+    {
+      "kind": "tile",
+      "name": "Spotify Connect",
+      "source": "Tile.qml"
+    }
+  ],
+  "tools": [
+    {
+      "name": "now_playing",
+      "title": "Spotify: Now playing",
+      "source": "tools/NowPlaying.qml",
+      "description": "What Spotify is playing, on this computer or on any other device (Spotify Connect): title, artist, album, uri, device, position and length. For other media players on this computer use irori.now_playing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "keywords": [
+        "Spotify",
+        "スポティファイ",
+        "再生中",
+        "曲",
+        "now playing"
+      ],
+      "timeoutMs": 10000
+    },
+    {
+      "name": "search",
+      "title": "Spotify: Search",
+      "source": "tools/Search.qml",
+      "description": "Search Spotify for songs, albums and playlists. Each result has a uri that spotify.play and spotify.queue_add take.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "track",
+              "album",
+              "playlist"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      },
+      "keywords": [
+        "Spotify",
+        "検索",
+        "曲を探す",
+        "search"
+      ],
+      "timeoutMs": 10000
+    },
+    {
+      "name": "play",
+      "title": "Spotify: Play",
+      "source": "tools/Play.qml",
+      "description": "Play something on Spotify: a uri (song, album, playlist or artist, from spotify.search) or the best matching song for some words. Needs Spotify Premium.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false
+      },
+      "keywords": [
+        "Spotify",
+        "再生",
+        "流して",
+        "かけて",
+        "play"
+      ],
+      "timeoutMs": 10000
+    },
+    {
+      "name": "queue_add",
+      "title": "Spotify: Add to queue",
+      "source": "tools/QueueAdd.qml",
+      "description": "Add a song or episode (its uri) to the end of the Spotify queue.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      },
+      "keywords": [
+        "Spotify",
+        "キュー",
+        "次に",
+        "queue"
+      ],
+      "timeoutMs": 10000
+    },
+    {
+      "name": "transfer",
+      "title": "Spotify: Move playback to a device",
+      "source": "tools/Transfer.qml",
+      "description": "Move Spotify playback to another device, by name (e.g. \"Living room\") or id. Plays there unless play is false.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "device": {
+            "type": "string"
+          },
+          "play": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "device"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "keywords": [
+        "Spotify",
+        "デバイス",
+        "スピーカー",
+        "移す",
+        "Connect",
+        "transfer"
+      ],
+      "timeoutMs": 10000
+    },
+    {
+      "name": "like",
+      "title": "Spotify: Like the current song",
+      "source": "tools/Like.qml",
+      "description": "Add the song Spotify is playing now to Liked Songs (liked: true) or remove it (liked: false).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "liked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "liked"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      },
+      "keywords": [
+        "Spotify",
+        "いいね",
+        "お気に入り",
+        "ハート",
+        "like"
+      ],
+      "timeoutMs": 10000
+    }
   ]
 }
