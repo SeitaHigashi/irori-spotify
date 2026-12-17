@@ -186,6 +186,36 @@ QtObject {
     request(method, path, body, st => { if (st >= 200 && st < 300) settle.restart(); });
   }
 
+  // ---- For AI tools (plugin.json "tools"; tools/*.qml) -------------------------------------------------
+  // "" when the Web API can be used, else a sentence for the model.
+  function aiError() {
+    if (!clientId) return "Spotify has no Client ID yet: set one up in Settings > Plugins > Spotify";
+    if (!loggedIn) return "Spotify is not logged in: log in from the Spotify panel";
+    return "";
+  }
+  // One API call for a tool: done(error or null, json). Errors are sentences the model can act on.
+  function aiRequest(method, path, body, done) {
+    const e = aiError();
+    if (e) { done(e, null); return; }
+    request(method, path, body, (st, j) => {
+      if (st >= 200 && st < 300) { if (method !== "GET" && panelOpen) settle.restart(); done(null, j); }
+      else if (st === 0) done("Spotify is unreachable (no network)", null);
+      else if (st === 429) done("Spotify is rate limiting: try again in a few seconds", null);
+      else if (st === 403 && premiumMissing) done("this needs Spotify Premium", null);
+      else if (st === 404 && j?.error?.reason === "NO_ACTIVE_DEVICE") done("no Spotify device is active: open Spotify on a device, or use spotify.transfer", null);
+      else done("Spotify answered " + st + (j?.error?.message ? ": " + j.error.message : ""), null);
+    });
+  }
+  // What the player is doing, from a /me/player answer (null: nothing playing anywhere).
+  function aiPlayback(j) {
+    const it = j?.item;
+    if (!j || !it) return { playing: false, note: "nothing is playing on any Spotify device" };
+    const artists = (it.artists ?? (it.show ? [it.show] : [])).map(a => a.name).join(", ");
+    return { playing: j.is_playing === true, title: it.name, artist: artists, album: it.album?.name ?? it.show?.name ?? "", uri: it.uri,
+             device: j.device?.name ?? "", position_s: Math.round((j.progress_ms ?? 0) / 1000), length_s: Math.round((it.duration_ms ?? 0) / 1000),
+             shuffle: j.shuffle_state === true, repeat: j.repeat_state ?? "off" };
+  }
+
   // ---- Reads --------------------------------------------------------------------------------------------
   function fetchMe() {
     request("GET", "/me", null, (st, j) => { if (st === 200) { s.userName = j.display_name || j.id; s.userId = j.id; } });

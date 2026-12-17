@@ -59,6 +59,23 @@ The login uses OAuth 2.0 with PKCE, so there is no client secret. Only the refre
 in the keyring (`secret-tool`, service `irori-spotify`) or `~/.local/state/irori/spotify-token`.
 Log out from the panel's gear to remove it.
 
+## AI tools
+
+With irori's AI tool registry (irori 0.7+), the plugin offers these to an AI (irori-agent, or any MCP client when irori's
+MCP server is on). Reading is automatic, the rest asks first (Settings › AI tools). Names are `spotify.*`; for another media
+player on the computer use `irori.now_playing`.
+
+| Tool | Does | Reads / changes |
+|---|---|---|
+| `spotify.now_playing` | What Spotify plays, here or on another device (Connect) | reads |
+| `spotify.search` | Songs, albums and playlists for some words | reads |
+| `spotify.play` | A uri, or the best song for some words (Premium) | changes |
+| `spotify.queue_add` | A song at the end of the queue | changes |
+| `spotify.transfer` | Move playback to another device, by name | changes |
+| `spotify.like` | Add / remove the current song in Liked Songs | changes |
+
+The tools use the same login as the panel and call the Web API only when asked.
+
 ## Power use
 
 The island and the tile follow the local Spotify player over MPRIS, so they make no API calls.
