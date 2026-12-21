@@ -13,7 +13,7 @@ QtObject {
     if (!args.query) { reply({ error: "give a uri (from spotify.search) or a query" }); return; }
     s.aiRequest("GET", "/search?type=track&limit=1&q=" + s.enc(args.query), null, (err, j) => {
       const t = j?.tracks?.items?.[0];
-      if (err || !t) { reply({ error: err || "no song matches \\"" + args.query + "\\"" }); return; }
+      if (err || !t) { reply({ error: err || "no song matches \"" + args.query + "\"" }); return; }
       start(s, t.uri, t.name + " by " + t.artists.map(a => a.name).join(", "), reply);
     });
   }
