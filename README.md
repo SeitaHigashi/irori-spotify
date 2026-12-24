@@ -8,6 +8,8 @@ A plugin for [irori](https://github.com/SeitaHigashi/irori) that controls Spotif
   Liked Songs), then tabs for **Queue**, **Playlists**, **Search** and **Devices** (Spotify Connect:
   move playback to another device).
 - **Control Center tile:** *Spotify Connect*, showing the current device. A click opens the panel on Devices.
+- **Launcher:** your playlists appear as you type, and `sp words` searches songs, albums and playlists; Enter
+  plays. Needs an irori with launcher plugins.
 
 Playback control needs **Spotify Premium**.
 

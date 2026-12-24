@@ -3,6 +3,7 @@
   "name": "Spotify",
   "api": 1,
   "state": "State.qml",
+  "launcher": { "keyword": "sp" },
   "settingsPage": "Settings.qml",
   "items": [
     {
