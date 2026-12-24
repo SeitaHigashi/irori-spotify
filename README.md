@@ -39,7 +39,7 @@ The flake exports the plugin as `packages.<system>.default`, for irori's home-ma
 }
 ```
 
-It still starts off: switch it on in Settings › Plugins. The Client ID is entered in the panel, not in Nix.
+It still starts off: switch it on in Settings › Plugins. The Client ID is entered in irori Settings, not in Nix.
 
 Optional: `python3` (catches the login redirect on its own; without it you paste the address) and
 `secret-tool` from libsecret (keeps the login in the keyring; without it, in a 0600 file), and
@@ -52,12 +52,12 @@ Each person uses their own Spotify app: a Development Mode app allows at most 5 
 1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) and create an app.
 2. Add the redirect URI `http://127.0.0.1:8973/callback` (Spotify no longer accepts `localhost`).
 3. Tick **Web API**, save, and copy the app's **Client ID**.
-4. In irori, open the Spotify panel (click the mark), paste the Client ID and press **Log in**.
+4. In irori, open Settings › Plugins › Spotify (or the panel's gear; irori 0.20 or later), paste the Client ID and press **Log in**.
    Agree in the browser; the panel logs in when the browser comes back.
 
 The login uses OAuth 2.0 with PKCE, so there is no client secret. Only the refresh token is stored:
 in the keyring (`secret-tool`, service `irori-spotify`) or `~/.local/state/irori/spotify-token`.
-Log out from the panel's gear to remove it.
+Log out from its page in irori Settings (the panel's gear, or Settings › Plugins) to remove it.
 
 ## AI tools
 
