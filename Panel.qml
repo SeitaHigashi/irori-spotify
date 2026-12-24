@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 
 // The Spotify panel under the right island: the current track and its controls, then tabs for
-// Queue, Playlists, Search and Devices. The gear (or no login yet) shows the settings instead.
+// Queue, Playlists, Search and Devices. The gear opens its page in irori Settings (Client ID, login).
 // It exists only while open; opening it reads the player and the current tab once.
 Column {
   id: root
@@ -14,7 +14,7 @@ Column {
   function ink(a) { return t?.ink ? t.ink(a) : Qt.rgba(0, 0, 0, a); }
   readonly property color card: t?.card ?? "white"
   readonly property color onAccent: t?.onAccent ?? "white"
-  readonly property bool setup: !st || !st.loggedIn || st.settingsOpen
+  readonly property bool setup: !st || !st.loggedIn
   width: 352
   spacing: 12
 
@@ -112,81 +112,25 @@ Column {
     height: 24
     Text {
       anchors.verticalCenter: parent.verticalCenter
-      text: root.setup ? "Spotify · Settings" : "Spotify"
+      text: "Spotify"
       font.family: root.t.font; font.pixelSize: root.t.textLg; font.weight: Font.DemiBold; color: root.t.fg
     }
     IconButton {
       visible: root.st?.loggedIn ?? false
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
       size: 24; iconSize: root.t.iconMd
-      code: root.st?.settingsOpen ? 0xF0156 : 0xF0493   // close / cog
-      onClicked: root.st.settingsOpen = !root.st.settingsOpen
+      code: 0xF0493   // cog
+      onClicked: root.api.openSettings()
     }
   }
 
-  // ---- Settings ----
+  // ---- Not logged in ----
   Column {
     visible: root.setup
     width: parent.width
     spacing: 8
-    Text { text: "Client ID"; font.family: root.t.font; font.pixelSize: root.t.textMd; font.weight: Font.Medium; color: root.t.fg }
-    Field {
-      id: cid
-      mono: true
-      placeholder: "From your app in the Spotify Developer Dashboard"
-      text: root.st?.clientId ?? ""
-      onFinished: if (text.trim() !== (root.st?.clientId ?? "")) root.api.set("clientId", text.trim())
-    }
-    Small {
-      text: "Create an app at developer.spotify.com/dashboard, tick Web API, and add the redirect URI "
-        + (root.st?.redirectUri ?? "") + ". Each person uses their own app (a Development Mode app allows 5 users)."
-    }
-    Item {
-      width: parent.width
-      height: 30
-      Text {
-        anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - loginBtn.width - 8
-        elide: Text.ElideRight
-        text: !root.st ? "" : root.st.loginStage === "waiting" ? "Waiting for the browser…"
-          : root.st.loginStage === "exchanging" ? "Logging in…"
-          : root.st.loggedIn ? "Logged in" + (root.st.userName ? " as " + root.st.userName : "") : "Not logged in"
-        font.family: root.t.font; font.pixelSize: root.t.textMd; color: root.t.fg
-      }
-      Button {
-        id: loginBtn
-        anchors.right: parent.right
-        label: root.st?.loginStage === "waiting" ? "Cancel" : root.st?.loggedIn ? "Log out" : "Log in"
-        primary: !(root.st?.loggedIn ?? false) && root.st?.loginStage !== "waiting"
-        onClicked: {
-          if (cid.text.trim() !== root.st.clientId) root.api.set("clientId", cid.text.trim());
-          if (root.st.loginStage === "waiting") root.st.cancelLogin();
-          else if (root.st.loggedIn) root.st.logout();
-          else Qt.callLater(() => root.st.login());
-        }
-      }
-    }
-    // Waiting: the browser normally comes back to the listener on 127.0.0.1. Without python3
-    // (or if the browser didn't open) the address can be pasted here.
-    Column {
-      visible: root.st?.loginStage === "waiting"
-      width: parent.width
-      spacing: 6
-      Small {
-        text: root.st?.listenerMissing
-          ? "After you agree, the browser shows a page that can't be reached. Copy its address and paste it here."
-          : "Agree in the browser. If it didn't open, copy the login link; if it ends on a page that can't be reached, paste that address here."
-      }
-      Row {
-        spacing: 8
-        Button { label: "Copy login link"; onClicked: Quickshell.clipboardText = root.st.authUrl }
-      }
-      Field {
-        placeholder: "http://127.0.0.1:8973/callback?code=…"
-        mono: true
-        onAccepted: root.st.finishLogin(text)
-      }
-    }
+    Small { text: "Log in to Spotify on its page in irori Settings." }
+    Button { label: "Open settings"; primary: true; onClicked: root.api.openSettings() }
   }
 
   // ---- Now playing ----

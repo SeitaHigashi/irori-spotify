@@ -62,7 +62,6 @@ QtObject {
   property bool liked: false
   property string likedUri: ""
   property string tab: "Queue"      // Queue / Playlists / Search / Devices
-  property bool settingsOpen: false
   property bool panelOpen: false
 
   // What the panel shows: the local player when there is one, else the API's playback.
@@ -335,7 +334,6 @@ QtObject {
         s.loginStage = "";
         s.verifier = "";
         if (!ok) return;
-        s.settingsOpen = false;
         s.error = "";
         s.fetchMe();
         if (s.panelOpen) s.setPanelOpen(true);
