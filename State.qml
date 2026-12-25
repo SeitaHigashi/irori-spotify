@@ -120,14 +120,14 @@ QtObject {
   function enc(v) { return encodeURIComponent(v); }
 
   property var waiting: []   // callbacks waiting for a fresh access token
-  function withToken(cb) {
+  function withToken(cb, fail) {
     if (accessToken && Date.now() < expiresAt - 60000) { cb(accessToken); return; }
-    waiting.push(cb);
+    waiting.push({ cb: cb, fail: fail });
     if (waiting.length > 1) return;
     tokenPost("grant_type=refresh_token&refresh_token=" + enc(refreshToken) + "&client_id=" + enc(clientId), ok => {
       const w = waiting;
       waiting = [];
-      if (ok) for (const f of w) f(accessToken);
+      for (const f of w) ok ? f.cb(accessToken) : f.fail?.();
     });
   }
 
@@ -177,7 +177,7 @@ QtObject {
         cb?.(x.status, j);
       };
       x.send(body ? JSON.stringify(body) : (method === "GET" || method === "DELETE" ? null : ""));
-    });
+    }, () => cb?.(0, null));
   }
   // A player command: clear the last error, then re-read the player once it has applied.
   function command(method, path, body) {
@@ -252,14 +252,39 @@ QtObject {
   function runSearch() {
     const q = query.trim();
     if (!q) { results = []; return; }
+    find(q, (st, items) => { if (st === 200 && q === s.query.trim()) s.results = items; });
+  }
+  // cb(status, items): songs, albums and playlists for some words.
+  function find(q, cb) {
     request("GET", "/search?type=track,album,playlist&limit=5&q=" + enc(q), null, (st, j) => {
-      if (st !== 200 || q !== s.query.trim()) return;
+      if (st !== 200) { cb(st, []); return; }
       const img = a => (a ?? [])[0]?.url ?? "";
-      s.results = [].concat(
+      cb(st, [].concat(
         (j.tracks?.items ?? []).filter(t => t).map(t => ({ name: t.name, sub: "Song · " + t.artists.map(a => a.name).join(", "), uri: t.uri, image: img(t.album?.images), track: true })),
         (j.albums?.items ?? []).filter(a => a).map(a => ({ name: a.name, sub: "Album · " + a.artists.map(x => x.name).join(", "), uri: a.uri, image: img(a.images) })),
-        (j.playlists?.items ?? []).filter(p => p).map(p => ({ name: p.name, sub: "Playlist · " + (p.owner?.display_name ?? ""), uri: p.uri, image: img(p.images) })));
+        (j.playlists?.items ?? []).filter(p => p).map(p => ({ name: p.name, sub: "Playlist · " + (p.owner?.display_name ?? ""), uri: p.uri, image: img(p.images) }))));
     });
+  }
+
+  // ---- Launcher (plugin.json "launcher") -----------------------------------------------------------------
+  // Typed as usual: the playlists from the last time (nothing is sent). "sp words": a search. Enter plays.
+  readonly property var launcherItems: playlists.map(p => ({ id: p.uri, name: p.name, uri: p.uri, icon: 0xF0CB8,
+    desc: "Playlist" + (p.sub ? " · " + p.sub : "") }))
+  function launcherSearch(text, done) {
+    if (!clientId || !loggedIn) { done({ error: "Spotify is not logged in", settings: true }); return; }
+    find(text, (st, items) => {
+      if (st !== 200) {
+        done({ error: st === 0 ? "Spotify is unreachable" : st === 429 ? "Spotify is rate limiting: try again in a few seconds" : "Spotify answered " + st });
+        return;
+      }
+      // Eight rows at most: 4 songs, 2 albums, 2 playlists.
+      const pick = (kind, head, n) => items.filter(i => i.uri.startsWith("spotify:" + kind + ":")).slice(0, n)
+        .map(i => ({ id: i.uri, name: i.name, uri: i.uri, track: i.track === true, image: i.image, desc: i.sub.replace(/^\w+ · /, ""), head: head }));
+      done({ items: [].concat(pick("track", "Songs", 4), pick("album", "Albums", 2), pick("playlist", "Playlists", 2)) });
+    });
+  }
+  function launcherRun(item, done) {
+    aiRequest("PUT", "/me/player/play", item.track ? { uris: [item.uri] } : { context_uri: item.uri }, e => done(e ?? ""));
   }
 
   // ---- Commands -----------------------------------------------------------------------------------------
