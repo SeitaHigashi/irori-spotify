@@ -99,6 +99,7 @@ Column {
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
   }
   component Small: Text {
+    textFormat: Text.PlainText
     width: parent.width
     wrapMode: Text.Wrap
     font.family: root.t.font
@@ -160,12 +161,12 @@ Column {
         spacing: 2
         Text {
           width: parent.width; elide: Text.ElideRight
-          text: root.st?.title || "Nothing playing"
+          textFormat: Text.PlainText; text: root.st?.title || "Nothing playing"
           font.family: root.t.font; font.pixelSize: root.t.textLg; font.weight: Font.DemiBold; color: root.t.fg
         }
         Text {
           width: parent.width; elide: Text.ElideRight
-          text: [root.st?.artist ?? "", root.st?.deviceName ? "on " + root.st.deviceName : ""].filter(x => x).join(" · ")
+          textFormat: Text.PlainText; text: [root.st?.artist ?? "", root.st?.deviceName ? "on " + root.st.deviceName : ""].filter(x => x).join(" · ")
           font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.fgDim
         }
       }
@@ -287,9 +288,9 @@ Column {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - 40 - tag.width - parent.spacing
             spacing: 1
-            Text { width: parent.width; elide: Text.ElideRight; text: row.modelData.name ?? ""
+            Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: row.modelData.name ?? ""
               font.family: root.t.font; font.pixelSize: root.t.textMd; font.weight: Font.Medium; color: root.t.fg }
-            Text { width: parent.width; elide: Text.ElideRight; text: row.modelData.sub ?? ""; visible: text !== ""
+            Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: row.modelData.sub ?? ""; visible: text !== ""
               font.family: root.t.font; font.pixelSize: root.t.textSm; color: root.t.fgDim }
           }
           Text { id: tag; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.current ? "Playing" : ""
