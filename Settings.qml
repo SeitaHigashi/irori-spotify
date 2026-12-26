@@ -59,6 +59,7 @@ Column {
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
   }
   component Small: Text {
+    textFormat: Text.PlainText
     width: parent.width
     wrapMode: Text.Wrap
     font.family: root.t.font
@@ -85,7 +86,7 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       width: parent.width - loginBtn.width - 8
       elide: Text.ElideRight
-      text: !root.st ? "" : root.st.loginStage === "waiting" ? "Waiting for the browser…"
+      textFormat: Text.PlainText; text: !root.st ? "" : root.st.loginStage === "waiting" ? "Waiting for the browser…"
         : root.st.loginStage === "exchanging" ? "Logging in…"
         : root.st.loggedIn ? "Logged in" + (root.st.userName ? " as " + root.st.userName : "") : "Not logged in"
       font.family: root.t.font; font.pixelSize: root.t.textMd; color: root.t.fg
