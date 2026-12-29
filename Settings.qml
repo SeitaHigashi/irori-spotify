@@ -22,9 +22,9 @@ Column {
     signal accepted()
     signal edited()
     signal finished()
-    width: parent.width; height: 30; radius: 8
+    width: parent.width; height: 30; radius: root.t.radiusSm ?? 8
     color: root.card
-    border.color: input.activeFocus ? root.t.accent : root.t.outline
+    border.color: input.activeFocus ? root.t.accent : root.t.control ?? root.t.outline
     TextInput {
       id: input
       anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
@@ -52,11 +52,16 @@ Column {
     property string label
     property bool primary: false
     signal clicked()
-    width: lbl.implicitWidth + 28; height: 30; radius: 8
+    width: lbl.implicitWidth + 28; height: 30; radius: root.t.radiusSm ?? 8
     color: primary ? root.t.accent : root.t.subtle
     Text { id: lbl; anchors.centerIn: parent; text: b.label; font.family: root.t.font; font.pixelSize: root.t.textMd
       font.weight: b.primary ? Font.DemiBold : Font.Normal; color: b.primary ? root.onAccent : root.t.fg }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
+    MouseArea {
+      id: press
+      anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked()
+      // irori's hover / press layer, where this irori has it.
+      Component.onCompleted: if (root.api.feedback) root.api.feedback(press, { accent: () => b.primary })
+    }
   }
   component Small: Text {
     textFormat: Text.PlainText

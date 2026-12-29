@@ -47,12 +47,17 @@ Column {
     property int iconSize: root.t.iconLg
     property color ink: root.t.fg
     property bool active: true
+    property var tip   // string, or a function for wording that follows state
     signal clicked()
-    width: size; height: size; radius: size / 2 > 16 ? size / 2 : 9
-    color: hover.containsMouse && active ? root.t.subtle : "transparent"
+    width: size; height: size; radius: size / 2 > 16 ? size / 2 : root.t.radiusSm ?? 9
+    color: !root.api.feedback && hover.containsMouse && active ? root.t.subtle : "transparent"
     opacity: active ? 1 : 0.35
     Icon { anchors.centerIn: parent; code: ib.code; color: ib.ink; font.pixelSize: ib.iconSize }
-    MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: if (ib.active) ib.clicked() }
+    MouseArea {
+      id: hover
+      anchors.fill: parent; hoverEnabled: true; enabled: ib.active; cursorShape: Qt.PointingHandCursor; onClicked: ib.clicked()
+      Component.onCompleted: if (root.api.feedback) root.api.feedback(hover, { tip: ib.tip })
+    }
   }
   component Field: Rectangle {
     id: f
@@ -62,9 +67,9 @@ Column {
     signal accepted()
     signal edited()
     signal finished()
-    width: parent.width; height: 30; radius: 8
+    width: parent.width; height: 30; radius: root.t.radiusSm ?? 8
     color: root.card
-    border.color: input.activeFocus ? root.t.accent : root.t.outline
+    border.color: input.activeFocus ? root.t.accent : root.t.control ?? root.t.outline
     TextInput {
       id: input
       anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
@@ -92,11 +97,16 @@ Column {
     property string label
     property bool primary: false
     signal clicked()
-    width: lbl.implicitWidth + 28; height: 30; radius: 8
+    width: lbl.implicitWidth + 28; height: 30; radius: root.t.radiusSm ?? 8
     color: primary ? root.t.accent : root.t.subtle
     Text { id: lbl; anchors.centerIn: parent; text: b.label; font.family: root.t.font; font.pixelSize: root.t.textMd
       font.weight: b.primary ? Font.DemiBold : Font.Normal; color: b.primary ? root.onAccent : root.t.fg }
-    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
+    MouseArea {
+      id: press
+      anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked()
+      // irori's hover / press layer, where this irori has it.
+      Component.onCompleted: if (root.api.feedback) root.api.feedback(press, { accent: () => b.primary })
+    }
   }
   component Small: Text {
     textFormat: Text.PlainText
@@ -121,6 +131,7 @@ Column {
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
       size: 24; iconSize: root.t.iconMd
       code: 0xF0493   // cog
+      tip: "Settings"
       onClicked: root.api.openSettings()
     }
   }
@@ -144,7 +155,7 @@ Column {
       width: parent.width
       spacing: 12
       Rectangle {
-        width: 56; height: 56; radius: 10
+        width: 56; height: 56; radius: root.t.radiusMd ?? 10
         color: root.t.subtle
         clip: true
         Image {
@@ -176,6 +187,7 @@ Column {
         code: root.st?.liked ? 0xF02D1 : 0xF02D5   // heart / heart-outline
         ink: root.st?.liked ? root.t.accent : root.t.fg
         onClicked: root.st.toggleLike()
+        tip: () => root.st?.liked ? "Remove from Liked Songs" : "Save to Liked Songs"
       }
     }
 
@@ -201,6 +213,9 @@ Column {
         MouseArea {
           anchors.fill: parent
           cursorShape: Qt.PointingHandCursor
+          // irori's Tab ring: ← → seek 5 s, Enter / Space do nothing.
+          readonly property bool noClick: true
+          function step(d) { if (root.st?.length > 0) root.st.seek(Math.max(0, Math.min(root.st.length, root.st.position + 5 * d))); return false; }
           onClicked: mouse => { if (root.st?.length > 0) root.st.seek(mouse.x / width * root.st.length); }
         }
       }
@@ -212,23 +227,27 @@ Column {
       anchors.horizontalCenter: parent.horizontalCenter
       spacing: 10
       IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF049D; iconSize: root.t.iconMd   // shuffle
-        ink: root.st?.shuffle ? root.t.accent : root.t.fgDim; onClicked: root.st.toggleShuffle() }
-      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AE; iconSize: root.t.iconXl; onClicked: root.st.previous() }
+        ink: root.st?.shuffle ? root.t.accent : root.t.fgDim; onClicked: root.st.toggleShuffle(); tip: () => root.st?.shuffle ? "Shuffle: on" : "Shuffle: off" }
+      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AE; iconSize: root.t.iconXl; onClicked: root.st.previous(); tip: "Previous" }
       Rectangle {
         width: 44; height: 44; radius: 22
         color: root.t.accent
         Icon { anchors.centerIn: parent; code: root.st?.playing ? 0xF03E4 : 0xF040A; color: root.onAccent; font.pixelSize: root.t.iconXl }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.st.togglePlay() }
+        MouseArea {
+          id: playHit
+          anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.st.togglePlay()
+          Component.onCompleted: if (root.api.feedback) root.api.feedback(playHit, { accent: true, tip: "Play / Pause" })
+        }
       }
-      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AD; iconSize: root.t.iconXl; onClicked: root.st.next() }
+      IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AD; iconSize: root.t.iconXl; onClicked: root.st.next(); tip: "Next" }
       IconButton { anchors.verticalCenter: parent.verticalCenter; iconSize: root.t.iconMd
         code: root.st?.repeat === "track" ? 0xF0458 : 0xF0456   // repeat-once / repeat
-        ink: root.st?.repeat !== "off" ? root.t.accent : root.t.fgDim; onClicked: root.st.cycleRepeat() }
+        ink: root.st?.repeat !== "off" ? root.t.accent : root.t.fgDim; onClicked: root.st.cycleRepeat(); tip: () => "Repeat: " + (root.st?.repeat ?? "off") }
     }
 
     // Tabs
     Rectangle {
-      width: parent.width; height: 32; radius: 9
+      width: parent.width; height: 32; radius: root.t.radiusMd ?? 9
       color: root.t.subtle
       Row {
         anchors.fill: parent; anchors.margins: 3
@@ -238,12 +257,14 @@ Column {
             id: tabBtn
             required property string modelData
             readonly property bool on: root.st?.tab === modelData
-            width: parent.width / 4; height: parent.height; radius: 7
+            width: parent.width / 4; height: parent.height; radius: root.t.radiusSm ?? 7
             color: on ? root.card : "transparent"
             Text { anchors.centerIn: parent; text: tabBtn.modelData; font.family: root.t.font; font.pixelSize: root.t.textSm
               font.weight: Font.Medium; color: tabBtn.on ? root.t.fg : root.t.fgDim }
             MouseArea {
+              id: tabHit
               anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+              Component.onCompleted: if (root.api.feedback) root.api.feedback(tabHit)
               onClicked: { root.st.setTab(tabBtn.modelData); if (tabBtn.modelData === "Search") search.focusIt(); }
             }
           }
@@ -270,8 +291,8 @@ Column {
       delegate: Rectangle {
         id: row
         required property var modelData
-        width: list.width; height: 46; radius: 8
-        color: modelData.current ? root.t.subtle : rowHover.containsMouse && modelData.act ? root.ink(0.04) : "transparent"
+        width: list.width; height: 46; radius: root.t.radiusSm ?? 8
+        color: modelData.current ? root.t.subtle : !root.api.feedback && rowHover.containsMouse && modelData.act ? root.ink(0.04) : "transparent"
         Row {
           anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
           spacing: 10
@@ -302,6 +323,7 @@ Column {
           enabled: !!row.modelData.act
           cursorShape: Qt.PointingHandCursor
           onClicked: row.modelData.act()
+          Component.onCompleted: if (root.api.feedback) root.api.feedback(rowHover)
         }
       }
     }
