@@ -13,7 +13,6 @@ Column {
   // Colour mode: irori's theme tokens where this irori has them (fixed light values on older ones).
   function ink(a) { return t?.ink ? t.ink(a) : Qt.rgba(0, 0, 0, a); }
   readonly property color card: t?.card ?? "white"
-  readonly property color onAccent: t?.onAccent ?? "white"
   readonly property bool setup: !st || !st.loggedIn
   width: 352
   spacing: 12
@@ -95,7 +94,7 @@ Column {
     width: lbl.implicitWidth + 28; height: 30; radius: 8
     color: primary ? root.t.accent : root.t.subtle
     Text { id: lbl; anchors.centerIn: parent; text: b.label; font.family: root.t.font; font.pixelSize: root.t.textMd
-      font.weight: b.primary ? Font.DemiBold : Font.Normal; color: b.primary ? root.onAccent : root.t.fg }
+      font.weight: b.primary ? Font.DemiBold : Font.Normal; color: b.primary ? root.t.onAccent : root.t.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
   }
   component Small: Text {
@@ -217,7 +216,7 @@ Column {
       Rectangle {
         width: 44; height: 44; radius: 22
         color: root.t.accent
-        Icon { anchors.centerIn: parent; code: root.st?.playing ? 0xF03E4 : 0xF040A; color: root.onAccent; font.pixelSize: root.t.iconXl }
+        Icon { anchors.centerIn: parent; code: root.st?.playing ? 0xF03E4 : 0xF040A; color: root.t.onAccent; font.pixelSize: root.t.iconXl }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.st.togglePlay() }
       }
       IconButton { anchors.verticalCenter: parent.verticalCenter; code: 0xF04AD; iconSize: root.t.iconXl; onClicked: root.st.next() }

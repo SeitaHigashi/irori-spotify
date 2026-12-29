@@ -9,7 +9,6 @@ Column {
   readonly property var st: api.state
   readonly property var t: api.theme
   readonly property color card: t?.card ?? "white"
-  readonly property color onAccent: t?.onAccent ?? "white"
   width: parent?.width ?? 352
   topPadding: 8
   spacing: 8
@@ -55,7 +54,7 @@ Column {
     width: lbl.implicitWidth + 28; height: 30; radius: 8
     color: primary ? root.t.accent : root.t.subtle
     Text { id: lbl; anchors.centerIn: parent; text: b.label; font.family: root.t.font; font.pixelSize: root.t.textMd
-      font.weight: b.primary ? Font.DemiBold : Font.Normal; color: b.primary ? root.onAccent : root.t.fg }
+      font.weight: b.primary ? Font.DemiBold : Font.Normal; color: b.primary ? root.t.onAccent : root.t.fg }
     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: b.clicked() }
   }
   component Small: Text {
