@@ -12,6 +12,7 @@ A plugin for [irori](https://github.com/SeitaHigashi/irori) that controls Spotif
   plays. Needs an irori with launcher plugins.
 
 Playback control needs **Spotify Premium**.
+Needs irori 0.41 or later (panel sizes on the widget grid).
 
 ## Install
 

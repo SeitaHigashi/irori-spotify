@@ -18,6 +18,7 @@
       "island": "right",
       "name": "Player",
       "source": "Panel.qml",
+      "size": "1x5",
       "keys": true,
       "held": true
     },
