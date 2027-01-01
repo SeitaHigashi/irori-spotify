@@ -2,9 +2,10 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 
-// The Spotify panel under the right island: the current track and its controls, then tabs for
+// The Spotify panel under the right island (widget grid 1x5): the current track and its controls, then tabs for
 // Queue, Playlists, Search and Devices. The gear opens its page in irori Settings (Client ID, login).
-// It exists only while open; opening it reads the player and the current tab once.
+// It exists only while open; opening it reads the player and the current tab once. The host gives it the widget's
+// width and height; the tab list scrolls inside the panel.
 Column {
   id: root
   required property var api
@@ -15,8 +16,16 @@ Column {
   readonly property color card: t?.card ?? "white"
   readonly property color onAccent: t?.onAccent ?? "white"
   readonly property bool setup: !st || !st.loggedIn
-  width: 352
   spacing: 12
+  // Height of the other visible children plus the spacing before `skip`.
+  function restHeight(skip) {
+    let h = 0;
+    for (let i = 0; i < children.length; i++) {
+      const c = children[i];
+      if (c !== skip && c.visible && c.height > 0) h += c.height + spacing;
+    }
+    return h;
+  }
 
   Component.onCompleted: st?.setPanelOpen(api.active)
   Component.onDestruction: st?.setPanelOpen(false)
@@ -147,9 +156,19 @@ Column {
 
   // ---- Now playing ----
   Column {
+    id: nowPlaying
     visible: !root.setup
     width: parent.width
     spacing: 10
+    // Height of the other visible children plus the spacing before `skip`.
+    function restHeight(skip) {
+      let h = 0;
+      for (let i = 0; i < children.length; i++) {
+        const c = children[i];
+        if (c !== skip && c.visible && c.height > 0) h += c.height + spacing;
+      }
+      return h;
+    }
 
     Row {
       width: parent.width
@@ -284,7 +303,8 @@ Column {
     ListView {
       id: list
       width: parent.width
-      height: Math.min(contentHeight, 5 * 46)
+      // What the panel leaves after the header and the controls; shorter lists sit at the top.
+      height: Math.min(contentHeight, Math.max(0, root.height - root.restHeight(nowPlaying) - nowPlaying.restHeight(list)))
       clip: true
       boundsBehavior: Flickable.StopAtBounds
       model: root.rows
