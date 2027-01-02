@@ -86,6 +86,18 @@ The API is called when the panel opens, when you switch tabs and when you press 
 the panel is open and Spotify plays on another device (no local player to follow), the player is read
 every 5 seconds. Nothing runs while the panel is closed.
 
+## Develop
+
+```sh
+nix develop path:.   # path:. works around Nix's libgit2 not opening a SHA-256 repository
+qsdev up             # VM with this checkout at ~/.config/irori/plugins/spotify
+qsdev enable spotify # first boot / fresh guest disk
+qsdev reload         # after editing QML (9p does not forward inotify)
+plugin-lint          # irori's plugin components check + qmllint syntax check
+```
+
+`dev-vm.nix` adds `python3` to the guest so the plugin can catch the OAuth redirect on 127.0.0.1 by itself.
+
 ## License
 
 MIT
