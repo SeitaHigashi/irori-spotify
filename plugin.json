@@ -19,6 +19,8 @@
       "name": "Player",
       "source": "Panel.qml",
       "size": "1x5",
+      "minSize": "1x4",
+      "maxSize": "2x8",
       "keys": true,
       "held": true
     },
